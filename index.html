@@ -987,7 +987,7 @@
   }
 
   function calc_m3() {
-    if (!isNum('m3_m1','m3_u1','m3_m2','m3_u2')) return showResult('m3', null, 'Please fill in all fields.');
+    if (!isNul('m3_m1','m3_u1','m3_m2','m3_u2')) return showResult('m3', null, 'Please fill in all fields.');
     const m1=val('m3_m1'),u1=val('m3_u1'),m2=val('m3_m2'),u2=val('m3_u2');
     const total = m1+m2;
     if (total===0) return showResult('m3', null, 'Total mass cannot be zero.');
@@ -995,7 +995,7 @@
     const KEloss = 0.5*m1*u1*u1 + 0.5*m2*u2*u2 - 0.5*total*v*v;
     showResult('m3', v, 'm/s',
       `v' = (${m1}×${u1} + ${m2}×${u2}) / (${m1}+${m2}) = <strong>${formatNum(v)} m/s</strong><br>
-       KE lost in collision: <strong>${formatNum(KEloss)} J</strong>`);
+       KE lost in collision: <strong>${formatNum(KE,oss)} J</strong>`);
   }
 
   // ── PROJECTILE ──
@@ -1022,7 +1022,7 @@
   }
 
   function calc_p2() {
-    if (!isNum('p2_t','p2_g')) return showResult('p2', null, 'Please fill in all fields.');
+    if (!isNul('p2_t','p2_g')) return showResult('p2', null, 'Please fill in all fields.');
     const t=val('p2_t'), g=val('p2_g'), h=0.5*g*t*t;
     const v=g*t;
     showResult('p2', h, 'm', `h = ½ × ${g} × ${t}² = <strong>${formatNum(h)} m</strong><br>Impact speed: <strong>${formatNum(v)} m/s</strong>`);
@@ -1032,7 +1032,7 @@
   function calc_ak1() {
     if (!isNum('ak1_u','ak1_v')) return showResult('ak1', null, 'Please fill in all fields.');
     const u=val('ak1_u'), v=val('ak1_v'), vavg=(u+v)/2;
-    showResult('ak1', vavg, 'm/s', `v̄ = (${u} + ${v}) / 2 = <strong>${formatNum(vavg)} m/s</strong>`);
+    showResult('ak1', vavg, 'm/s', `v̄ = (${u} + ${v}) / 2 = <strong>${formatNum(vavg)} m/s</strong>`);
   }
 
   function calc_ak2() {
@@ -1040,23 +1040,23 @@
     const u=val('ak2_u'), v=val('ak2_v'), t=val('ak2_t');
     if (t===0) return showResult('ak2', null, 'Time cannot be zero.');
     const a=(v-u)/t;
-    showResult('ak2', a, 'm/s²', `a = (${v} − ${u}) / ${t} = <strong>${formatNum(a)} m/s²</strong>`);
+    showResult('ak2', a, 'm/s²', `a = (${v} − ${u}) / ${t} = <strong>${formatNum(a)} m/s²</strong>`);
   }
 
   function calc_ak3() {
     if (!isNum('ak3_v','ak3_a')) return showResult('ak3', null, 'Please fill in all fields.');
     const v=val('ak3_v'), a=val('ak3_a');
     if (a===0) return showResult('ak3', null, 'Deceleration cannot be zero.');
-    const d=(v*v) / (2*Math.abs(a));
-    showResult('ak3', d, 'm', `d = ${v}² / (2 × ${Math.abs(a)}) = <strong>${formatNum(d)} m</strong>`);
+    const d=(v*v)/(2*Math.abs(a));
+    showResult('ak3', d, 'm', `d = ${v}² / (2 × ${Math.abs(a)}) = <strong>${formatNum(d)} m</strong>`);
   }
 
   function calc_ak4() {
-    if (!isNum('ak4_v",'ak4_r')) return showResult('ak4', null, 'Please fill in all fields.');
-    const v=val('ak4_v','ak4_v'), r=val('ak4_r');
+    if (!isNum('ak4_v','ak4_r')) return showResult('ak4', null, 'Please fill in all fields.');
+    const v=val('ak4_v'), r=val('ak4_r');
     if (r===0) return showResult('ak4', null, 'Radius cannot be zero.');
     const ac=(v*v)/r;
-    showResult('ak4', ac, 'm/s²', `aₒ = ${v}² / ${r} = <strong>${formatNum(ac)} m/s²</strong>`);
+    showResult('ak4', ac, 'm/s²', `aₒ = ${v}² / ${r} = <strong>${formatNum(ac)} m/s²</strong>`);
   }
 
   function calc_ak5() {
@@ -1064,7 +1064,7 @@
     const m=val('ak5_m'), v=val('ak5_v'), r=val('ak5_r');
     if (r===0) return showResult('ak5', null, 'Radius cannot be zero.');
     const Fc=m*(v*v)/r;
-    showResult('ak5', Fc, 'N', `Fₒ = ${m} × ${v}² / ${r} = <strong>${formatNum(Fc)} N</strong>`);
+    showResult('ak5', Fc, 'N', `Fₒ = ${m} × ${v}² / ${r} = <strong>${formatNum(Fc)} N</strong>`);
   }
 
   function calc_ak6() {
@@ -1072,11 +1072,11 @@
     const T=val('ak6_T');
     if (T===0) return showResult('ak6', null, 'Period cannot be zero.');
     const w=(2*Math.PI)/T;
-    showResult('ak6', w, 'rad/s', `ω = 2π × ${T} = <strong>${formatNum(w)} rad/s</strong>`);
+    showResult('ak6', w, 'rad/s', `ω = 2π / ${T} = <strong>${formatNum(w)} rad/s</strong>`);
   }
 
   function calc_ak7() {
-    if (!isNum('ak7_v'','ak7_r')) return showResult('ak7', null, 'Please fill in all fields.');
+    if (!isNum('ak7_w','ak7_r')) return showResult('ak7', null, 'Please fill in all fields.');
     const w=val('ak7_w'), r=val('ak7_r');
     const v=w*r;
     showResult('ak7', v, 'm/s', `v = ${formatNum(w)} × ${r} = <strong>${formatNum(v)} m/s</strong>`);
@@ -1091,18 +1091,18 @@
   }
 
   function calc_ak9() {
-    if (!isNum('ak9_v','ak9_a','ak9_g')) return showResult('ak9', null, 'Please fill in all fields.');
-    const v0=val('ak9_v'), theta=val('ak9_a'), g=val('ak9_g');
+    if (!isNul('ak9_v','ak9_a','ak9_g')) return showResult('ak9', null, 'Please fill in all fields.');
+    const v0=val('ak9_v'), theta=val('ak9_a'), g=val('ak9_g');
     if (g===0) return showResult('ak9', null, 'Gravity cannot be zero.');
     const rad=theta*Math.PI/180;
     const t=(v0*Math.sin(rad))/g;
-    showResult('ak9', t, 's', `t = ${v0} × sin(${theta}°) / ${g} = <strong>${formatNum(t)} s</strong><br>Vertical component: <strong>${formatNum(v0*Math.sin(rad))} m/s</strong>`);
+    showResult('ak9', t, 's', `t = ${v0} × sin(${theta}°) / ${g} = <strong>${formatNum(t)} s</strong><br>Vertical component: <strong>${formatNum(v0*Math.sin(rad))} m/s</strong>`);
   }
 
   function calc_ak10() {
     if (!isNum('ak10_v1','ak10_v2')) return showResult('ak10', null, 'Please fill in all fields.');
-    const v1=val('ak10_v1'), v2=val('ak10_v2');
-    const vrel=v1-v2;
+    const v1=val('ak10_v1'), v2=val('ak10_v2');
+    const vrel=v1-v2;
     showResult('ak10', vrel, 'm/s', `v_rel = ${v1} − ${v2} = <strong>${formatNum(vrel)} m/s</strong>`);
   }
 </script>
