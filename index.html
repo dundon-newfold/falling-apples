@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Falling Apples — Physics Calculator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --apple-red: #c0392b;
+      --apple-dark: #922b21;
+      --apple-green: #27ae60;
+      --apple-stem: #6d4c41;
+      --bg: #fdfaf6;
+      --card: #ffffff;
+      --border: #e8ddd0;
+      --text: #2c2c2c;
+      --muted: #7a6e65;
+      --accent: #c0392b;
+      --result-bg: #fff8f7;
+      --shadow: 0 2px 16px rgba(0,0,0,0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Georgia', serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d1a1a 100%);
+      color: #fff;
+      padding: 36px 24px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 60% 0%, rgba(192,57,43,0.25) 0%, transparent 60%);
+    }
+    .header-apple {
+      font-size: 52px;
+      line-height: 1;
+      display: inline-block;
+      animation: sway 4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4));
+      position: relative;
+    }
+    @keyframes sway {
+      0%,100% { transform: rotate(-4deg); }
+      50%      { transform: rotate(4deg); }
+    }
+    header h1 {
+      font-size: 2rem;
+      font-weight: normal;
+      letter-spacing: 0.04em;
+      margin-top: 8px;
+      position: relative;
+    }
+    header h1 span { color: var(--apple-red); font-style: italic; }
+    header p {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      margin-top: 6px;
+      font-family: 'Arial', sans-serif;
+      position: relative;
+    }
+
+    /* ── Category tabs ── */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      padding: 24px 16px 0;
+      background: #fdfaf6;
+    }
+    .tab-btn {
+      padding: 8px 18px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      border-radius: 24px;
+      cursor: pointer;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      transition: all 0.18s;
+    }
+    .tab-btn:hover { border-color: var(--apple-red); color: var(--apple-red); }
+    .tab-btn.active {
+      background: var(--apple-red);
+      border-color: var(--apple-red);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 16px 60px;
+    }
+
+    /* ── Calculator card ── */
+    .calc-panel { display: none; }
+    .calc-panel.active { display: block; }
+
+    .formula-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .formula-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .formula-icon { font-size: 2rem; flex-shrink: 0; }
+    .formula-title h2 {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--text);
+    }
+    .formula-title .formula-eq {
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      color: var(--apple-red);
+      margin-top: 4px;
+    }
+    .formula-title p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-family: 'Arial', sans-serif;
+    }
+
+    /* ── Form fields ── */
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .field label span { font-style: italic; color: var(--apple-red); }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fafafa;
+      transition: border-color 0.15s;
+      -moz-appearance: textfield;
+    }
+    .field input::-webkit-outer-spin-button,
+    .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--apple-red);
+      background: #fff;
+    }
+
+    /* ── Calculate button ── */
+    .calc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px;
+      background: var(--apple-red);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.95rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .calc-btn:hover { background: var(--apple-dark); }
+    .calc-btn:active { transform: scale(0.97); }
+
+    /* ── Result box ── */
+    .result-box {
+      margin-top: 16px;
+      padding: 16px 20px;
+      background: var(--result-bg);
+      border: 1.5px solid #f5c6c0;
+      border-radius: 10px;
+      font-family: 'Arial', sans-serif;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--apple-red);
+    }
+    .result-detail {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+    .result-error {
+      color: #c0392b;
+      font-size: 0.9rem;
+    }
+
+    /* ── Physics constants strip ── */
+    .constants {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .constants h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      font-family: 'Arial', sans-serif;
+      margin-bottom: 10px;
+    }
+    .const-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .const-chip {
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      background: #fdfaf6;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text);
+    }
+    .const-chip strong { color: var(--apple-red); }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    footer span { color: var(--apple-red); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-apple">🍎</div>
+  <h1>Falling <span>Apples</span></h1>
+  <p>A mechanics physics calculator — inspired by Newton's famous moment of clarity</p>
+</header>
+
+<!-- Category Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="showPanel('kinematics', this)">Kinematics</button>
+  <button class="tab-btn" onclick="showPanel('advkin', this)">Adv. Kinematics</button>
+  <button class="tab-btn" onclick="showPanel('forces', this)">Forces</button>
+  <button class="tab-btn" onclick="showPanel('energy', this)">Energy</button>
+  <button class="tab-btn" onclick="showPanel('momentum', this)">Momentum</button>
+  <button class="tab-btn" onclick="showPanel('projectile', this)">Projectile Motion</button>
+</div>
+
+<main>
+
+  <!-- Constants strip -->
+  <div class="constants">
+    <h3>Common Constants</h3>
+    <div class="const-list">
+      <span class="const-chip"><strong>g</strong> = 9.81 m/s²</span>
+      <span class="const-chip"><strong>G</strong> = 6.674 × 10⁻¹¹ N·m²/kg²</span>
+      <span class="const-chip"><strong>c</strong> = 3 × 10⁸ m/s</span>
+      <span class="const-chip"><strong>1 N</strong> = 1 kg·m/s²</span>
+      <span class="const-chip"><strong>1 J</strong> = 1 N·m</span>
+    </div>
+  </div>
+
+  <!-- ── KINEMATICS ── -->
+  <div id="panel-kinematics" class="calc-panel active">
+
+    <!-- v = u + at -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🏃</div>
+        <div class="formula-title">
+          <h2>Final Velocity</h2>
+          <div class="formula-eq">v = u + at</div>
+          <p>Find final velocity given initial velocity, acceleration, and time.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Initial velocity <span>u</span> (m/s)</label><input type="number" id="k1_u" placeholder="e.g. 0"></div>
+        <div class="field"><label>Acceleration <span>a</span> (m/s²)</label><input type="number" id="k1_a" placeholder="e.g. 9.81"></div>
+        <div class="field"><label>Time <span>t</span> (s)</label><input type="number" id="k1_t" placeholder="e.g. 5"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_k1()">🍎 Calculate</button>
+      <div class="result-box" id="r_k1">
+        <div class="result-label">Final Velocity (v)</div>
+        <div class="result-value" id="rv_k1"></div>
+        <div class="result-detail" id="rd_k1"></div>
+      </div>
+    </div>
+
+    <!-- s = ut + ½at² -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">📏</div>
+        <div class="formula-title">
+          <h2>Displacement</h2>
+          <div class="formula-eq">s = ut + ½at²</div>
+          <p>Find how far an object travels in a given time.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Initial velocity <span>u</span> (m/s)</label><input type="number" id="k2_u" placeholder="e.g. 0"></div>
+        <div class="field"><label>Acceleration <span>a</span> (m/s²)</label><input type="number" id="k2_a" placeholder="e.g. 9.81"></div>
+        <div class="field"><label>Time <span>t</span> (s)</label><input type="number" id="k2_t" placeholder="e.g. 3"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_k2()">🍎 Calculate</button>
+      <div class="result-box" id="r_k2">
+        <div class="result-label">Displacement (s)</div>
+        <div class="result-value" id="rv_k2"></div>
+        <div class="result-detail" id="rd_k2"></div>
+      </div>
+    </div>
+
+    <!-- v² = u² + 2as -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">⚡</div>
+        <div class="formula-title">
+          <h2>Velocity from Displacement</h2>
+          <div class="formula-eq">v² = u² + 2as</div>
+          <p>Find final velocity without knowing time.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Initial velocity <span>u</span> (m/s)</label><input type="number" id="k3_u" placeholder="e.g. 0"></div>
+        <div class="field"><label>Acceleration <span>a</span> (m/s²)</label><input type="number" id="k3_a" placeholder="e.g. 9.81"></div>
+        <div class="field"><label>Displacement <span>s</span> (m)</label><input type="number" id="k3_s" placeholder="e.g. 20"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_k3()">🍎 Calculate</button>
+      <div class="result-box" id="r_k3">
+        <div class="result-label">Final Velocity (v)</div>
+        <div class="result-value" id="rv_k3"></div>
+        <div class="result-detail" id="rd_k3"></div>
+      </div>
+    </div>
+
+  </div><!-- /kinematics -->
+
+  <!-- ── FORCES ── -->
+  <div id="panel-forces" class="calc-panel">
+
+    <!-- F = ma -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">💥</div>
+        <div class="formula-title">
+          <h2>Newton's Second Law</h2>
+          <div class="formula-eq">F = ma</div>
+          <p>Force equals mass times acceleration.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field">
+          <label>Solve for</label>
+          <select id="f1_solve" onchange="toggleForceFields()">
+            <option value="F">Force (F)</option>
+            <option value="m">Mass (m)</option>
+            <option value="a">Acceleration (a)</option>
+          </select>
+        </div>
+        <div class="field" id="f1_m_wrap"><label>Mass <span>m</span> (kg)</label><input type="number" id="f1_m" placeholder="e.g. 5"></div>
+        <div class="field" id="f1_a_wrap"><label>Acceleration <span>a</span> (m/s²)</label><input type="number" id="f1_a" placeholder="e.g. 9.81"></div>
+        <div class="field" id="f1_F_wrap" style="display:none"><label>Force <span>F</span> (N)</label><input type="number" id="f1_F" placeholder="e.g. 50"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_f1()">🍎 Calculate</button>
+      <div class="result-box" id="r_f1">
+        <div class="result-label" id="rl_f1">Force (F)</div>
+        <div class="result-value" id="rv_f1"></div>
+        <div class="result-detail" id="rd_f1"></div>
+      </div>
+    </div>
+
+    <!-- Weight -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🌍</div>
+        <div class="formula-title">
+          <h2>Weight / Gravitational Force</h2>
+          <div class="formula-eq">W = mg</div>
+          <p>Weight is the gravitational force on an object (g = 9.81 m/s² on Earth).</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Mass <span>m</span> (kg)</label><input type="number" id="f2_m" placeholder="e.g. 70"></div>
+        <div class="field"><label>Gravity <span>g</span> (m/s²)</label><input type="number" id="f2_g" value="9.81"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_f2()">🍎 Calculate</button>
+      <div class="result-box" id="r_f2">
+        <div class="result-label">Weight (W)</div>
+        <div class="result-value" id="rv_f2"></div>
+        <div class="result-detail" id="rd_f2"></div>
+      </div>
+    </div>
+
+    <!-- Friction -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🧱</div>
+        <div class="formula-title">
+          <h2>Friction Force</h2>
+          <div class="formula-eq">f = μN</div>
+          <p>Friction force equals coefficient of friction times normal force.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Coefficient of friction <span>μ</span></label><input type="number" id="f3_mu" placeholder="e.g. 0.3" step="0.01"></div>
+        <div class="field"><label>Normal force <span>N</span> (N)</label><input type="number" id="f3_N" placeholder="e.g. 100"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_f3()">🍎 Calculate</button>
+      <div class="result-box" id="r_f3">
+        <div class="result-label">Friction Force (f)</div>
+        <div class="result-value" id="rv_f3"></div>
+        <div class="result-detail" id="rd_f3"></div>
+      </div>
+    </div>
+
+  </div><!-- /forces -->
+
+  <!-- ── ENERGY ── -->
+  <div id="panel-energy" class="calc-panel">
+
+    <!-- KE = ½mv² -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🏎️</div>
+        <div class="formula-title">
+          <h2>Kinetic Energy</h2>
+          <div class="formula-eq">KE = ½mv²</div>
+          <p>Energy an object possesses due to its motion.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Mass <span>m</span> (kg)</label><input type="number" id="e1_m" placeholder="e.g. 1000"></div>
+        <div class="field"><label>Velocity <span>v</span> (m/s)</label><input type="number" id="e1_v" placeholder="e.g. 30"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_e1()">🍎 Calculate</button>
+      <div class="result-box" id="r_e1">
+        <div class="result-label">Kinetic Energy (KE)</div>
+        <div class="result-value" id="rv_e1"></div>
+        <div class="result-detail" id="rd_e1"></div>
+      </div>
+    </div>
+
+    <!-- PE = mgh -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🍎</div>
+        <div class="formula-title">
+          <h2>Gravitational Potential Energy</h2>
+          <div class="formula-eq">PE = mgh</div>
+          <p>Energy stored by an object due to its height — like Newton's apple on its branch.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Mass <span>m</span> (kg)</label><input type="number" id="e2_m" placeholder="e.g. 0.1"></div>
+        <div class="field"><label>Height <span>h</span> (m)</label><input type="number" id="e2_h" placeholder="e.g. 5"></div>
+        <div class="field"><label>Gravity <span>g</span> (m/s²)</label><input type="number" id="e2_g" value="9.81"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_e2()">🍎 Calculate</button>
+      <div class="result-box" id="r_e2">
+        <div class="result-label">Potential Energy (PE)</div>
+        <div class="result-value" id="rv_e2"></div>
+        <div class="result-detail" id="rd_e2"></div>
+      </div>
+    </div>
+
+    <!-- W = Fd -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🔧</div>
+        <div class="formula-title">
+          <h2>Work Done</h2>
+          <div class="formula-eq">W = Fd·cos(θ)</div>
+          <p>Work done by a force over a displacement at angle θ.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Force <span>F</span> (N)</label><input type="number" id="e3_F" placeholder="e.g. 50"></div>
+        <div class="field"><label>Displacement <span>d</span> (m)</label><input type="number" id="e3_d" placeholder="e.g. 10"></div>
+        <div class="field"><label>Angle <span>θ</span> (degrees)</label><input type="number" id="e3_theta" value="0" placeholder="0 = same direction"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_e3()">🍎 Calculate</button>
+      <div class="result-box" id="r_e3">
+        <div class="result-label">Work Done (W)</div>
+        <div class="result-value" id="rv_e3"></div>
+        <div class="result-detail" id="rd_e3"></div>
+      </div>
+    </div>
+
+  </div><!-- /energy -->
+
+  <!-- ── MOMENTUM ── -->
+  <div id="panel-momentum" class="calc-panel">
+
+    <!-- p = mv -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🎱</div>
+        <div class="formula-title">
+          <h2>Linear Momentum</h2>
+          <div class="formula-eq">p = mv</div>
+          <p>Momentum is the product of mass and velocity.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Mass <span>m</span> (kg)</label><input type="number" id="m1_m" placeholder="e.g. 2"></div>
+        <div class="field"><label>Velocity <span>v</span> (m/s)</label><input type="number" id="m1_v" placeholder="e.g. 5"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_m1()">🍎 Calculate</button>
+      <div class="result-box" id="r_m1">
+        <div class="result-label">Momentum (p)</div>
+        <div class="result-value" id="rv_m1"></div>
+        <div class="result-detail" id="rd_m1"></div>
+      </div>
+    </div>
+
+    <!-- Impulse -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">💢</div>
+        <div class="formula-title">
+          <h2>Impulse</h2>
+          <div class="formula-eq">J = FΔt = Δp</div>
+          <p>Change in momentum equals force times time interval.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Force <span>F</span> (N)</label><input type="number" id="m2_F" placeholder="e.g. 100"></div>
+        <div class="field"><label>Time interval <span>Δt</span> (s)</label><input type="number" id="m2_t" placeholder="e.g. 0.05"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_m2()">🍎 Calculate</button>
+      <div class="result-box" id="r_m2">
+        <div class="result-label">Impulse (J)</div>
+        <div class="result-value" id="rv_m2"></div>
+        <div class="result-detail" id="rd_m2"></div>
+      </div>
+    </div>
+
+    <!-- Elastic collision -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🔄</div>
+        <div class="formula-title">
+          <h2>Perfectly Inelastic Collision</h2>
+          <div class="formula-eq">v' = (m₁u₁ + m₂u₂) / (m₁ + m₂)</div>
+          <p>Two objects collide and move together after impact.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Mass 1 <span>m₁</span> (kg)</label><input type="number" id="m3_m1" placeholder="e.g. 3"></div>
+        <div class="field"><label>Velocity 1 <span>u₁</span> (m/s)</label><input type="number" id="m3_u1" placeholder="e.g. 4"></div>
+        <div class="field"><label>Mass 2 <span>m₂</span> (kg)</label><input type="number" id="m3_m2" placeholder="e.g. 2"></div>
+        <div class="field"><label>Velocity 2 <span>u₂</span> (m/s)</label><input type="number" id="m3_u2" placeholder="e.g. -1"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_m3()">🍎 Calculate</button>
+      <div class="result-box" id="r_m3">
+        <div class="result-label">Combined Velocity after collision (v')</div>
+        <div class="result-value" id="rv_m3"></div>
+        <div class="result-detail" id="rd_m3"></div>
+      </div>
+    </div>
+
+  </div><!-- /momentum -->
+
+  <!-- ── PROJECTILE MOTION ── -->
+  <div id="panel-projectile" class="calc-panel">
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🚀</div>
+        <div class="formula-title">
+          <h2>Projectile Motion</h2>
+          <div class="formula-eq">x = v₀cos(θ)·t &nbsp;|&nbsp; y = v₀sin(θ)·t − ½gt²</div>
+          <p>Calculates range, max height, and time of flight for a projectile launched from ground level.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Launch speed <span>v₀</span> (m/s)</label><input type="number" id="p1_v" placeholder="e.g. 20"></div>
+        <div class="field"><label>Launch angle <span>θ</span> (degrees)</label><input type="number" id="p1_a" placeholder="e.g. 45"></div>
+        <div class="field"><label>Gravity <span>g</span> (m/s²)</label><input type="number" id="p1_g" value="9.81"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_p1()">🍎 Calculate</button>
+      <div class="result-box" id="r_p1">
+        <div class="result-label">Results</div>
+        <div class="result-value" id="rv_p1"></div>
+        <div class="result-detail" id="rd_p1"></div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🌰</div>
+        <div class="formula-title">
+          <h2>Free Fall</h2>
+          <div class="formula-eq">h = ½gt²</div>
+          <p>Like Newton's apple — dropped from rest, how far does it fall?</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Time falling <span>t</span> (s)</label><input type="number" id="p2_t" placeholder="e.g. 3"></div>
+        <div class="field"><label>Gravity <span>g</span> (m/s²)</label><input type="number" id="p2_g" value="9.81"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_p2()">🍎 Calculate</button>
+      <div class="result-box" id="r_p2">
+        <div class="result-label">Distance Fallen</div>
+        <div class="result-value" id="rv_p2"></div>
+        <div class="result-detail" id="rd_p2"></div>
+      </div>
+    </div>
+
+  </div><!-- /projectile -->
+
+  <!-- ── ADVANCED KINEMATICS ── -->
+  <div id="panel-advkin" class="calc-panel">
+
+    <!-- 1. Average Velocity -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">📊</div>
+        <div class="formula-title">
+          <h2>Average Velocity</h2>
+          <div class="formula-eq">v_avg = (u + v) / 2</div>
+          <p>Mean of initial and final velocity (constant acceleration only).</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Initial velocity <span>u</span> (m/s)</label><input type="number" id="ak1_u" placeholder="e.g. 0"></div>
+        <div class="field"><label>Final velocity <span>v</span> (m/s)</label><input type="number" id="ak1_v" placeholder="e.g. 20"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak1()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak1"><div class="result-label">Average Velocity</div><div class="result-value" id="rv_ak1"></div><div class="result-detail" id="rd_ak1"></div></div>
+    </div>
+
+    <!-- 2. Average Acceleration -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">📈</div>
+        <div class="formula-title">
+          <h2>Average Acceleration</h2>
+          <div class="formula-eq">a = (v − u) / t</div>
+          <p>Rate of change of velocity over time.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Initial velocity <span>u</span> (m/s)</label><input type="number" id="ak2_u" placeholder="e.g. 5"></div>
+        <div class="field"><label>Final velocity <span>v</span> (m/s)</label><input type="number" id="ak2_v" placeholder="e.g. 25"></div>
+        <div class="field"><label>Time <span>t</span> (s)</label><input type="number" id="ak2_t" placeholder="e.g. 4"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak2()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak2"><div class="result-label">Acceleration (a)</div><div class="result-value" id="rv_ak2"></div><div class="result-detail" id="rd_ak2"></div></div>
+    </div>
+
+    <!-- 3. Stopping Distance -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🛑</div>
+        <div class="formula-title">
+          <h2>Stopping Distance</h2>
+          <div class="formula-eq">d = v² / (2a)</div>
+          <p>Distance needed to decelerate from velocity v to rest.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Initial speed <span>v</span> (m/s)</label><input type="number" id="ak3_v" placeholder="e.g. 30"></div>
+        <div class="field"><label>Deceleration <span>a</span> (m/s²)</label><input type="number" id="ak3_a" placeholder="e.g. 6"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak3()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak3"><div class="result-label">Stopping Distance (d)</div><div class="result-value" id="rv_ak3"></div><div class="result-detail" id="rd_ak3"></div></div>
+    </div>
+
+    <!-- 4. Centripetal Acceleration -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🔵</div>
+        <div class="formula-title">
+          <h2>Centripetal Acceleration</h2>
+          <div class="formula-eq">a_c = v² / r</div>
+          <p>Inward acceleration of an object in circular motion.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Speed <span>v</span> (m/s)</label><input type="number" id="ak4_v" placeholder="e.g. 10"></div>
+        <div class="field"><label>Radius <span>r</span> (m)</label><input type="number" id="ak4_r" placeholder="e.g. 5"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak4()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak4"><div class="result-label">Centripetal Acceleration (a_c)</div><div class="result-value" id="rv_ak4"></div><div class="result-detail" id="rd_ak4"></div></div>
+    </div>
+
+    <!-- 5. Centripetal Force -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🌀</div>
+        <div class="formula-title">
+          <h2>Centripetal Force</h2>
+          <div class="formula-eq">F_c = mv² / r</div>
+          <p>Net inward force required to maintain circular motion.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Mass <span>m</span> (kg)</label><input type="number" id="ak5_m" placeholder="e.g. 2"></div>
+        <div class="field"><label>Speed <span>v</span> (m/s)</label><input type="number" id="ak5_v" placeholder="e.g. 10"></div>
+        <div class="field"><label>Radius <span>r</span> (m)</label><input type="number" id="ak5_r" placeholder="e.g. 5"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak5()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak5"><div class="result-label">Centripetal Force (F_c)</div><div class="result-value" id="rv_ak5"></div><div class="result-detail" id="rd_ak5"></div></div>
+    </div>
+
+    <!-- 6. Angular Velocity -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🔄</div>
+        <div class="formula-title">
+          <h2>Angular Velocity</h2>
+          <div class="formula-eq">ω = 2π / T</div>
+          <p>Rate of rotation in radians per second from period T.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Period <span>T</span> (s)</label><input type="number" id="ak6_T" placeholder="e.g. 2"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak6()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak6"><div class="result-label">Angular Velocity (ω)</div><div class="result-value" id="rv_ak6"></div><div class="result-detail" id="rd_ak6"></div></div>
+    </div>
+
+    <!-- 7. Linear Speed from Angular Velocity -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">↗️</div>
+        <div class="formula-title">
+          <h2>Linear Speed from Angular Velocity</h2>
+          <div class="formula-eq">v = ωr</div>
+          <p>Convert rotational speed to linear (tangential) speed.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Angular velocity <span>ω</span> (rad/s)</label><input type="number" id="ak7_w" placeholder="e.g. 3.14"></div>
+        <div class="field"><label>Radius <span>r</span> (m)</label><input type="number" id="ak7_r" placeholder="e.g. 2"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak7()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak7"><div class="result-label">Linear Speed (v)</div><div class="result-value" id="rv_ak7"></div><div class="result-detail" id="rd_ak7"></div></div>
+    </div>
+
+    <!-- 8. Period of Revolution -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">⏱️</div>
+        <div class="formula-title">
+          <h2>Period of Revolution</h2>
+          <div class="formula-eq">T = 2πr / v</div>
+          <p>Time for one complete circular orbit.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Radius <span>r</span> (m)</label><input type="number" id="ak8_r" placeholder="e.g. 5"></div>
+        <div class="field"><label>Speed <span>v</span> (m/s)</label><input type="number" id="ak8_v" placeholder="e.g. 10"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak8()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak8"><div class="result-label">Period (T)</div><div class="result-value" id="rv_ak8"></div><div class="result-detail" id="rd_ak8"></div></div>
+    </div>
+
+    <!-- 9. Time to Maximum Height -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🏔️</div>
+        <div class="formula-title">
+          <h2>Time to Maximum Height</h2>
+          <div class="formula-eq">t = v₀ · sin(θ) / g</div>
+          <p>Time for a projectile to reach its peak height.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Launch speed <span>v₀</span> (m/s)</label><input type="number" id="ak9_v" placeholder="e.g. 20"></div>
+        <div class="field"><label>Launch angle <span>θ</span> (degrees)</label><input type="number" id="ak9_a" placeholder="e.g. 45"></div>
+        <div class="field"><label>Gravity <span>g</span> (m/s²)</label><input type="number" id="ak9_g" value="9.81"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak9()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak9"><div class="result-label">Time to Max Height (t)</div><div class="result-value" id="rv_ak9"></div><div class="result-detail" id="rd_ak9"></div></div>
+    </div>
+
+    <!-- 10. Relative Velocity -->
+    <div class="formula-card">
+      <div class="formula-header">
+        <div class="formula-icon">🚗</div>
+        <div class="formula-title">
+          <h2>Relative Velocity (1D)</h2>
+          <div class="formula-eq">v_rel = v₁ − v₂</div>
+          <p>Speed of object 1 as seen by object 2 along the same axis.</p>
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field"><label>Velocity of object 1 <span>v₁</span> (m/s)</label><input type="number" id="ak10_v1" placeholder="e.g. 30"></div>
+        <div class="field"><label>Velocity of object 2 <span>v₂</span> (m/s)</label><input type="number" id="ak10_v2" placeholder="e.g. 20"></div>
+      </div>
+      <button class="calc-btn" onclick="calc_ak10()">🍎 Calculate</button>
+      <div class="result-box" id="r_ak10"><div class="result-label">Relative Velocity (v_rel)</div><div class="result-value" id="rv_ak10"></div><div class="result-detail" id="rd_ak10"></div></div>
+    </div>
+
+  </div><!-- /advkin -->
+
+</main>
+
+<footer>
+  <span>🍎</span> Falling Apples Physics Calculator &nbsp;·&nbsp; Inspired by Isaac Newton (1666) &nbsp;·&nbsp; Built with love for the curious mind
+</footer>
+
+<script>
+  // ── UI helpers ──
+  function showPanel(name, btn) {
+    document.querySelectorAll('.calc-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + name).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function val(id) { return parseFloat(document.getElementById(id).value); }
+  function isNum(...ids) { return ids.every(id => !isNaN(val(id)) && document.getElementById(id).value !== ''); }
+
+  function showResult(id, value, unit, detail) {
+    const box = document.getElementById('r_' + id);
+    const rv = document.getElementById('rv_' + id);
+    const rd = document.getElementById('rd_' + id);
+    box.classList.add('show');
+    if (value === null) {
+      rv.innerHTML = '<span class="result-error">' + unit + '</span>';
+      rd.textContent = '';
+    } else {
+      rv.textContent = formatNum(value) + ' ' + unit;
+      rd.innerHTML = detail || '';
+    }
+  }
+
+  function formatNum(n) {
+    if (Math.abs(n) >= 1e6 || (Math.abs(n) < 0.001 && n !== 0)) {
+      return n.toExponential(4);
+    }
+    return parseFloat(n.toFixed(4)).toString();
+  }
+
+  // ── Force field toggle ──
+  function toggleForceFields() {
+    const solve = document.getElementById('f1_solve').value;
+    document.getElementById('f1_m_wrap').style.display = solve === 'm' ? 'none' : '';
+    document.getElementById('f1_a_wrap').style.display = solve === 'a' ? 'none' : '';
+    document.getElementById('f1_F_wrap').style.display = (solve === 'm' || solve === 'a') ? '' : 'none';
+  }
+
+  // ── KINEMATICS ──
+  function calc_k1() {
+    if (!isNum('k1_u','k1_a','k1_t')) return showResult('k1', null, 'Please fill in all fields.');
+    const u=val('k1_u'), a=val('k1_a'), t=val('k1_t');
+    const v = u + a*t;
+    showResult('k1', v, 'm/s', `v = ${u} + (${a} × ${t}) = <strong>${formatNum(v)} m/s</strong>`);
+  }
+
+  function calc_k2() {
+    if (!isNum('k2_u','k2_a','k2_t')) return showResult('k2', null, 'Please fill in all fields.');
+    const u=val('k2_u'), a=val('k2_a'), t=val('k2_t');
+    const s = u*t + 0.5*a*t*t;
+    showResult('k2', s, 'm', `s = (${u})(${t}) + ½(${a})(${t})² = <strong>${formatNum(s)} m</strong>`);
+  }
+
+  function calc_k3() {
+    if (!isNum('k3_u','k3_a','k3_s')) return showResult('k3', null, 'Please fill in all fields.');
+    const u=val('k3_u'), a=val('k3_a'), s=val('k3_s');
+    const v2 = u*u + 2*a*s;
+    if (v2 < 0) return showResult('k3', null, 'No real solution — check your values.');
+    const v = Math.sqrt(v2);
+    showResult('k3', v, 'm/s', `v² = ${u}² + 2(${a})(${s}) = ${formatNum(v2)}, so v = <strong>${formatNum(v)} m/s</strong>`);
+  }
+
+  // ── FORCES ──
+  function calc_f1() {
+    const solve = document.getElementById('f1_solve').value;
+    if (solve === 'F') {
+      if (!isNum('f1_m','f1_a')) return showResult('f1', null, 'Please fill in all fields.');
+      const m=val('f1_m'), a=val('f1_a'), F=m*a;
+      document.getElementById('rl_f1').textContent = 'Force (F)';
+      showResult('f1', F, 'N', `F = ${m} kg × ${a} m/s² = <strong>${formatNum(F)} N</strong>`);
+    } else if (solve === 'm') {
+      if (!isNum('f1_F','f1_a')) return showResult('f1', null, 'Please fill in all fields.');
+      const F=val('f1_F'), a=val('f1_a');
+      if (a===0) return showResult('f1', null, 'Acceleration cannot be zero when solving for mass.');
+      const m=F/a;
+      document.getElementById('rl_f1').textContent = 'Mass (m)';
+      showResult('f1', m, 'kg', `m = ${F} N ÷ ${a} m/s² = <strong>${formatNum(m)} kg</strong>`);
+    } else {
+      if (!isNum('f1_F','f1_m')) return showResult('f1', null, 'Please fill in all fields.');
+      const F=val('f1_F'), m=val('f1_m');
+      if (m===0) return showResult('f1', null, 'Mass cannot be zero when solving for acceleration.');
+      const a=F/m;
+      document.getElementById('rl_f1').textContent = 'Acceleration (a)';
+      showResult('f1', a, 'm/s²', `a = ${F} N ÷ ${m} kg = <strong>${formatNum(a)} m/s²</strong>`);
+    }
+  }
+
+  function calc_f2() {
+    if (!isNum('f2_m','f2_g')) return showResult('f2', null, 'Please fill in all fields.');
+    const m=val('f2_m'), g=val('f2_g'), W=m*g;
+    showResult('f2', W, 'N', `W = ${m} kg × ${g} m/s² = <strong>${formatNum(W)} N</strong>`);
+  }
+
+  function calc_f3() {
+    if (!isNum('f3_mu','f3_N')) return showResult('f3', null, 'Please fill in all fields.');
+    const mu=val('f3_mu'), N=val('f3_N'), f=mu*N;
+    showResult('f3', f, 'N', `f = ${mu} × ${N} N = <strong>${formatNum(f)} N</strong>`);
+  }
+
+  // ── ENERGY ──
+  function calc_e1() {
+    if (!isNum('e1_m','e1_v')) return showResult('e1', null, 'Please fill in all fields.');
+    const m=val('e1_m'), v=val('e1_v'), KE=0.5*m*v*v;
+    showResult('e1', KE, 'J', `KE = ½ × ${m} × ${v}² = <strong>${formatNum(KE)} J</strong>`);
+  }
+
+  function calc_e2() {
+    if (!isNum('e2_m','e2_h','e2_g')) return showResult('e2', null, 'Please fill in all fields.');
+    const m=val('e2_m'), h=val('e2_h'), g=val('e2_g'), PE=m*g*h;
+    showResult('e2', PE, 'J', `PE = ${m} × ${g} × ${h} = <strong>${formatNum(PE)} J</strong>`);
+  }
+
+  function calc_e3() {
+    if (!isNum('e3_F','e3_d','e3_theta')) return showResult('e3', null, 'Please fill in all fields.');
+    const F=val('e3_F'), d=val('e3_d'), theta=val('e3_theta');
+    const W=F*d*Math.cos(theta*Math.PI/180);
+    showResult('e3', W, 'J', `W = ${F} × ${d} × cos(${theta}°) = <strong>${formatNum(W)} J</strong>`);
+  }
+
+  // ── MOMENTUM ──
+  function calc_m1() {
+    if (!isNum('m1_m','m1_v')) return showResult('m1', null, 'Please fill in all fields.');
+    const m=val('m1_m'), v=val('m1_v'), p=m*v;
+    showResult('m1', p, 'kg·m/s', `p = ${m} kg × ${v} m/s = <strong>${formatNum(p)} kg·m/s</strong>`);
+  }
+
+  function calc_m2() {
+    if (!isNum('m2_F','m2_t')) return showResult('m2', null, 'Please fill in all fields.');
+    const F=val('m2_F'), t=val('m2_t'), J=F*t;
+    showResult('m2', J, 'N·s', `J = ${F} N × ${t} s = <strong>${formatNum(J)} N·s</strong>`);
+  }
+
+  function calc_m3() {
+    if (!isNum('m3_m1','m3_u1','m3_m2','m3_u2')) return showResult('m3', null, 'Please fill in all fields.');
+    const m1=val('m3_m1'),u1=val('m3_u1'),m2=val('m3_m2'),u2=val('m3_u2');
+    const total = m1+m2;
+    if (total===0) return showResult('m3', null, 'Total mass cannot be zero.');
+    const v = (m1*u1 + m2*u2) / total;
+    const KEloss = 0.5*m1*u1*u1 + 0.5*m2*u2*u2 - 0.5*total*v*v;
+    showResult('m3', v, 'm/s',
+      `v' = (${m1}×${u1} + ${m2}×${u2}) / (${m1}+${m2}) = <strong>${formatNum(v)} m/s</strong><br>
+       KE lost in collision: <strong>${formatNum(KEloss)} J</strong>`);
+  }
+
+  // ── PROJECTILE ──
+  function calc_p1() {
+    if (!isNum('p1_v','p1_a','p1_g')) return showResult('p1', null, 'Please fill in all fields.');
+    const v0=val('p1_v'), theta=val('p1_a'), g=val('p1_g');
+    if (g<=0) return showResult('p1', null, 'Gravity must be positive.');
+    const rad = theta * Math.PI / 180;
+    const tFlight = 2*v0*Math.sin(rad)/g;
+    const range = v0*Math.cos(rad)*tFlight;
+    const hMax = (v0*Math.sin(rad))**2 / (2*g);
+    document.getElementById('rv_p1').textContent = '';
+    const box = document.getElementById('r_p1');
+    box.classList.add('show');
+    document.getElementById('rv_p1').innerHTML = `
+      Range: <strong>${formatNum(range)} m</strong>
+    `;
+    document.getElementById('rd_p1').innerHTML = `
+      Max height: <strong>${formatNum(hMax)} m</strong> &nbsp;|&nbsp;
+      Time of flight: <strong>${formatNum(tFlight)} s</strong><br>
+      Horizontal velocity: ${formatNum(v0*Math.cos(rad))} m/s &nbsp;|&nbsp;
+      Vertical velocity (launch): ${formatNum(v0*Math.sin(rad))} m/s
+    `;
+  }
+
+  function calc_p2() {
+    if (!isNum('p2_t','p2_g')) return showResult('p2', null, 'Please fill in all fields.');
+    const t=val('p2_t'), g=val('p2_g'), h=0.5*g*t*t;
+    const v=g*t;
+    showResult('p2', h, 'm', `h = ½ × ${g} × ${t}² = <strong>${formatNum(h)} m</strong><br>Impact speed: <strong>${formatNum(v)} m/s</strong>`);
+  }
+
+  /* ── Advanced Kinematics ── */
+  function calc_ak1() {
+    if (!isNum('ak1_u','ak1_v')) return showResult('ak1', null, 'Please fill in all fields.');
+    const u=val('ak1_u'), v=val('ak1_v'), vavg=(u+v)/2;
+    showResult('ak1', vavg, 'm/s', `v̄ = (${u} + ${v}) / 2 = <strong>${formatNum(vavg)} m/s</strong>`);
+  }
+
+  function calc_ak2() {
+    if (!isNum('ak2_u','ak2_v','ak2_t')) return showResult('ak2', null, 'Please fill in all fields.');
+    const u=val('ak2_u'), v=val('ak2_v'), t=val('ak2_t');
+    if (t===0) return showResult('ak2', null, 'Time cannot be zero.');
+    const a=(v-u)/t;
+    showResult('ak2', a, 'm/s²', `a = (${v} − ${u}) / ${t} = <strong>${formatNum(a)} m/s²</strong>`);
+  }
+
+  function calc_ak3() {
+    if (!isNum('ak3_v','ak3_a')) return showResult('ak3', null, 'Please fill in all fields.');
+    const v=val('ak3_v'), a=val('ak3_a');
+    if (a===0) return showResult('ak3', null, 'Deceleration cannot be zero.');
+    const d=(v*v) / (2*Math.abs(a));
+    showResult('ak3', d, 'm', `d = ${v}² / (2 × ${Math.abs(a)}) = <strong>${formatNum(d)} m</strong>`);
+  }
+
+  function calc_ak4() {
+    if (!isNum('ak4_v",'ak4_r')) return showResult('ak4', null, 'Please fill in all fields.');
+    const v=val('ak4_v','ak4_v'), r=val('ak4_r');
+    if (r===0) return showResult('ak4', null, 'Radius cannot be zero.');
+    const ac=(v*v)/r;
+    showResult('ak4', ac, 'm/s²', `aₒ = ${v}² / ${r} = <strong>${formatNum(ac)} m/s²</strong>`);
+  }
+
+  function calc_ak5() {
+    if (!isNum('ak5_m','ak5_v','ak5_r')) return showResult('ak5', null, 'Please fill in all fields.');
+    const m=val('ak5_m'), v=val('ak5_v'), r=val('ak5_r');
+    if (r===0) return showResult('ak5', null, 'Radius cannot be zero.');
+    const Fc=m*(v*v)/r;
+    showResult('ak5', Fc, 'N', `Fₒ = ${m} × ${v}² / ${r} = <strong>${formatNum(Fc)} N</strong>`);
+  }
+
+  function calc_ak6() {
+    if (!isNum('ak6_T')) return showResult('ak6', null, 'Please fill in all fields.');
+    const T=val('ak6_T');
+    if (T===0) return showResult('ak6', null, 'Period cannot be zero.');
+    const w=(2*Math.PI)/T;
+    showResult('ak6', w, 'rad/s', `ω = 2π × ${T} = <strong>${formatNum(w)} rad/s</strong>`);
+  }
+
+  function calc_ak7() {
+    if (!isNum('ak7_v'','ak7_r')) return showResult('ak7', null, 'Please fill in all fields.');
+    const w=val('ak7_w'), r=val('ak7_r');
+    const v=w*r;
+    showResult('ak7', v, 'm/s', `v = ${formatNum(w)} × ${r} = <strong>${formatNum(v)} m/s</strong>`);
+  }
+
+  function calc_ak8() {
+    if (!isNum('ak8_r','ak8_v')) return showResult('ak8', null, 'Please fill in all fields.');
+    const r=val('ak8_r'), v=val('ak8_v');
+    if (v===0) return showResult('ak8', null, 'Speed cannot be zero.');
+    const T=(2*Math.PI*r)/v;
+    showResult('ak8', T, 's', `T = 2π × ${r} / ${v} = <strong>${formatNum(T)} s</strong>`);
+  }
+
+  function calc_ak9() {
+    if (!isNum('ak9_v','ak9_a','ak9_g')) return showResult('ak9', null, 'Please fill in all fields.');
+    const v0=val('ak9_v'), theta=val('ak9_a'), g=val('ak9_g');
+    if (g===0) return showResult('ak9', null, 'Gravity cannot be zero.');
+    const rad=theta*Math.PI/180;
+    const t=(v0*Math.sin(rad))/g;
+    showResult('ak9', t, 's', `t = ${v0} × sin(${theta}°) / ${g} = <strong>${formatNum(t)} s</strong><br>Vertical component: <strong>${formatNum(v0*Math.sin(rad))} m/s</strong>`);
+  }
+
+  function calc_ak10() {
+    if (!isNum('ak10_v1','ak10_v2')) return showResult('ak10', null, 'Please fill in all fields.');
+    const v1=val('ak10_v1'), v2=val('ak10_v2');
+    const vrel=v1-v2;
+    showResult('ak10', vrel, 'm/s', `v_rel = ${v1} − ${v2} = <strong>${formatNum(vrel)} m/s</strong>`);
+  }
+</script>
+</body>
+</html>
